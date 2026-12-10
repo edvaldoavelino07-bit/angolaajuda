@@ -433,7 +433,25 @@ button { cursor: pointer; border: none; background: none; font-family: inherit; 
 @media (prefers-reduced-motion: reduce) { .donate-notify-card { transition: opacity .2s ease; transform: none; } .donate-notify-card.hide { transform: none; } }
 
 </style>
-  
+
+<!-- Meta Pixel Code -->
+<script>
+!function(f,b,e,v,n,t,s)
+{if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+n.queue=[];t=b.createElement(e);t.async=!0;
+t.src=v;s=b.getElementsByTagName(e)[0];
+s.parentNode.insertBefore(t,s)}(window, document,'script',
+'https://connect.facebook.net/en_US/fbevents.js');
+fbq('init', '3768667403297773');
+fbq('track', 'PageView');
+</script>
+<noscript><img height="1" width="1" style="display:none"
+src="https://www.facebook.com/tr?id=3768667403297773&ev=PageView&noscript=1"
+/></noscript>
+<!-- End Meta Pixel Code -->
+
 </head>
 <body>
 
@@ -963,11 +981,11 @@ button { cursor: pointer; border: none; background: none; font-family: inherit; 
                 </div>
                 <div class="flow-pay-box">
                   <div class="pb-label">Referência / Número</div>
-                  <div class="pb-value">950 643 885</div>
+                  <div class="pb-value">926212214</div>
                   <button type="button" class="flow-copy-btn" id="flowCopyRefBtn">Copiar</button>
                 </div>
               </div>
-              <div class="flow-instructions">No Multicaixa Express, ATM ou homebanking escolha <strong>Pagamentos → Pagamento por Referência</strong> (ou Transferência Express para <strong>950 643 885</strong>) e introduza exactamente os dados acima. Em seguida anexe o comprovativo abaixo para registar a sua doação.</div>
+              <div class="flow-instructions">No Multicaixa Express, ATM ou homebanking escolha <strong>Pagamentos → Pagamento por Referência</strong> e introduza a Entidade <strong>10116</strong> e a Referência <strong>926212214</strong>. Em seguida anexe o comprovativo abaixo para registar a sua doação.</div>
             </div>
 
             <h4 class="flow-upload-title">Enviar comprovativo</h4>
@@ -1569,7 +1587,7 @@ initProgressBar();
   var copyEntBtn = byId('flowCopyEntityBtn');
   if (copyEntBtn) copyEntBtn.addEventListener('click', function () { copyText('10116', copyEntBtn); });
   var copyRefBtn = byId('flowCopyRefBtn');
-  if (copyRefBtn) copyRefBtn.addEventListener('click', function () { copyText('950643885', copyRefBtn); });
+  if (copyRefBtn) copyRefBtn.addEventListener('click', function () { copyText('926212214', copyRefBtn); });
   var closeBtns = document.querySelectorAll('#donationModal .modal-close-btn');
   for (var cb = 0; cb < closeBtns.length; cb++) closeBtns[cb].addEventListener('click', closeModal);
 
