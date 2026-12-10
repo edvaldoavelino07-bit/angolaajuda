@@ -414,6 +414,10 @@ button { cursor: pointer; border: none; background: none; font-family: inherit; 
 .flow-file-remove { background: #fee2e2; color: #b91c1c; border: none; border-radius: 6px; width: 26px; height: 26px; font-weight: 800; cursor: pointer; flex-shrink: 0; }
 .flow-success { display: none; background: var(--green-light); border: 1px solid #b3d6be; color: var(--green-dark); border-radius: 12px; padding: 14px 16px; font-size: .92rem; font-weight: 600; margin-top: 14px; text-align: center; line-height: 1.55; }
 .flow-success.show { display: block; }
+.flow-wa-btn { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; background: #25D366; color: #fff; font-family: 'Montserrat', sans-serif; font-weight: 700; font-size: 1.02rem; border-radius: 12px; padding: 15px; transition: background .2s, transform .15s; }
+.flow-wa-btn:hover { background: #1eb856; }
+.flow-wa-btn:active { transform: scale(.98); }
+.flow-wa-btn svg { flex-shrink: 0; }
 
 /* NOTIFICAÇÕES FLUTUANTES DE DOAÇÕES CONFIRMADAS */
 .donate-notify-wrap { position: fixed; left: 16px; bottom: calc(92px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px))); z-index: 300; width: 320px; max-width: calc(100vw - 32px); pointer-events: none; }
@@ -989,16 +993,11 @@ src="https://www.facebook.com/tr?id=3768667403297773&ev=PageView&noscript=1"
             </div>
 
             <h4 class="flow-upload-title">Enviar comprovativo</h4>
-            <p class="flow-upload-sub">JPG, PNG, WEBP ou PDF. Até 5 MB por ficheiro e 3 ficheiros por doação.</p>
-            <div class="flow-drop" id="flowDrop" role="button" tabindex="0" aria-label="Escolher comprovativo">
-              <strong>Toque para escolher ou arraste o comprovativo</strong>
-              <span>Pode enviar até 3 imagens ou PDF</span>
-            </div>
-            <input type="file" id="flowFileInput" accept=".jpg,.jpeg,.png,.webp,.pdf" multiple hidden>
-            <p class="flow-error" id="flowFileError" role="alert"></p>
-            <div class="flow-file-list" id="flowFileList"></div>
-            <button type="button" class="flow-btn" id="flowSendBtn">Enviar comprovativo</button>
-            <div class="flow-success" id="flowSuccess" role="status"></div>
+            <p class="flow-upload-sub">Toque no botão abaixo: o WhatsApp abre com a mensagem pronta. Anexe a foto do seu comprovativo e envie. 🙏</p>
+            <a class="flow-wa-btn" id="flowWhatsAppBtn" href="https://wa.me/244954599814" target="_blank" rel="noopener">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+              Enviar comprovativo no WhatsApp
+            </a>
           </div>
         </div>
       </div>
@@ -1417,6 +1416,7 @@ initProgressBar();
     window.donorPhone = digits;
     setAmount(amt);
     showStep('flowStep2');
+    updateWhatsAppLink();
   }
 
   // ---------- Copiar ----------
@@ -1446,78 +1446,30 @@ initProgressBar();
     } else { fallbackCopy(text); done(); }
   }
 
-  // ---------- Comprovativo (ficheiros) ----------
-  var files = [];
-  var OK_EXT = ['jpg', 'jpeg', 'png', 'webp', 'pdf'];
-  var MAX_FILES = 3;
-  var MAX_SIZE = 5 * 1024 * 1024;
-  function fileError(msg) {
-    var e = byId('flowFileError');
-    if (e) { e.textContent = msg; e.classList.add('show'); }
-  }
-  function hideFileError() {
-    var e = byId('flowFileError');
-    if (e) { e.textContent = ''; e.classList.remove('show'); }
-  }
-  function sizeStr(b) {
-    return b >= 1048576 ? (b / 1048576).toFixed(1).replace('.', ',') + ' MB' : Math.max(1, Math.round(b / 1024)) + ' KB';
-  }
-  function renderFiles() {
-    var list = byId('flowFileList');
-    if (!list) return;
-    list.innerHTML = '';
-    files.forEach(function (f, idx) {
-      var item = document.createElement('div');
-      item.className = 'flow-file-item';
-      var name = document.createElement('span');
-      name.className = 'fi-name';
-      name.textContent = f.name;
-      var mid = document.createElement('span');
-      mid.style.display = 'flex';
-      mid.style.alignItems = 'center';
-      mid.style.gap = '10px';
-      mid.style.flexShrink = '0';
-      var size = document.createElement('span');
-      size.className = 'fi-size';
-      size.textContent = sizeStr(f.size);
-      var rm = document.createElement('button');
-      rm.type = 'button';
-      rm.className = 'flow-file-remove';
-      rm.textContent = '×';
-      rm.setAttribute('aria-label', 'Remover ficheiro');
-      rm.addEventListener('click', function () { files.splice(idx, 1); renderFiles(); });
-      mid.appendChild(size);
-      mid.appendChild(rm);
-      item.appendChild(name);
-      item.appendChild(mid);
-      list.appendChild(item);
-    });
-  }
-  function addFiles(fileList) {
-    hideFileError();
-    var success = byId('flowSuccess');
-    if (success) success.classList.remove('show');
-    for (var i = 0; i < fileList.length; i++) {
-      var f = fileList[i];
-      var ext = (f.name.split('.').pop() || '').toLowerCase();
-      if (OK_EXT.indexOf(ext) === -1) { fileError('Formato não aceite: "' + f.name + '". Use JPG, PNG, WEBP ou PDF.'); continue; }
-      if (f.size > MAX_SIZE) { fileError('O ficheiro "' + f.name + '" tem mais de 5 MB.'); continue; }
-      if (files.length >= MAX_FILES) { fileError('Pode enviar no máximo 3 ficheiros por doação.'); break; }
-      files.push(f);
-    }
-    renderFiles();
-  }
-  function sendReceipt() {
-    if (!files.length) { fileError('Escolha pelo menos um comprovativo para enviar.'); return; }
-    hideFileError();
+  // ---------- Comprovativo via WhatsApp ----------
+  // Envio real: o botao abre o WhatsApp do responsavel
+  // (+244 954 599 814) com a mensagem ja preenchida com os dados
+  // desta sessao (nome e telefone do Passo 1 e valor escolhido).
+  // A pessoa anexa a foto do comprovativo na conversa e envia.
+  // Linhas sem dados sao omitidas (nunca "undefined" nem vazias).
+  var WHATSAPP_NUMBER = '244954599814';
+  function buildWhatsAppUrl() {
+    var lines = ['Olá! Acabei de fazer uma doação para a Maria. 🙏'];
+    var nameInp = byId('flowName');
+    var phoneInp = byId('flowPhone');
+    var nome = nameInp && nameInp.value.trim() ? nameInp.value.trim() : (window.donorName || '');
+    var tel = phoneInp && phoneInp.value.trim() ? phoneInp.value.trim() : (window.donorPhone || '');
+    if (nome) lines.push('Nome: ' + nome);
+    if (tel) lines.push('Telefone: ' + tel);
     var amt = amount || window.selectedAmount || 0;
-    var success = byId('flowSuccess');
-    if (success) {
-      var first = window.donorName ? ' ' + String(window.donorName).split(' ')[0] : '';
-      success.textContent = 'Comprovativo enviado com sucesso! Obrigado,' + first + ', pela sua doação de ' + fmtKz(amt) + ' para a Maria. 💚';
-      success.classList.add('show');
-      success.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    }
+    if (amt > 0) lines.push('Valor: ' + fmtKz(amt));
+    lines.push('Entidade: 10116 · Referência: 926212214');
+    lines.push('Segue o meu comprovativo em anexo.');
+    return 'https://wa.me/' + WHATSAPP_NUMBER + '?text=' + encodeURIComponent(lines.join('\n'));
+  }
+  function updateWhatsAppLink() {
+    var btn = byId('flowWhatsAppBtn');
+    if (btn) btn.href = buildWhatsAppUrl();
   }
 
   function scrollToValues() {
@@ -1540,7 +1492,6 @@ initProgressBar();
     var amt = amount || window.selectedAmount || 0;
     copyText(String(Math.round(amt * 100) / 100).replace('.', ','), btn);
   };
-  window.sendReceipt = sendReceipt;
   window.openModalWithValue = function (val) {
     setAmount(val);
     openModal();
@@ -1580,8 +1531,8 @@ initProgressBar();
   if (backBtn) backBtn.addEventListener('click', function () { showStep('flowStep1'); });
   var cancelBtn = byId('flowCancelBtn');
   if (cancelBtn) cancelBtn.addEventListener('click', closeModal);
-  var sendBtn = byId('flowSendBtn');
-  if (sendBtn) sendBtn.addEventListener('click', sendReceipt);
+  var waBtn = byId('flowWhatsAppBtn');
+  if (waBtn) waBtn.addEventListener('click', function () { waBtn.href = buildWhatsAppUrl(); });
   var copyAmtBtn = byId('flowCopyAmountBtn');
   if (copyAmtBtn) copyAmtBtn.addEventListener('click', function () { window.copyFlowValue(copyAmtBtn); });
   var copyEntBtn = byId('flowCopyEntityBtn');
@@ -1614,26 +1565,6 @@ initProgressBar();
     });
   }
 
-  // Zona de comprovativo: clique, teclado, arrastar e largar
-  var drop = byId('flowDrop');
-  var fileInput = byId('flowFileInput');
-  if (drop && fileInput) {
-    drop.addEventListener('click', function () { fileInput.click(); });
-    drop.addEventListener('keydown', function (e) {
-      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fileInput.click(); }
-    });
-    drop.addEventListener('dragover', function (e) { e.preventDefault(); drop.classList.add('dragover'); });
-    drop.addEventListener('dragleave', function () { drop.classList.remove('dragover'); });
-    drop.addEventListener('drop', function (e) {
-      e.preventDefault();
-      drop.classList.remove('dragover');
-      if (e.dataTransfer && e.dataTransfer.files) addFiles(e.dataTransfer.files);
-    });
-    fileInput.addEventListener('change', function () {
-      addFiles(fileInput.files);
-      fileInput.value = '';
-    });
-  }
 })();
 </script>
 
